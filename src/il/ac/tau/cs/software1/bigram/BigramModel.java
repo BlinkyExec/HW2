@@ -1,5 +1,7 @@
 package il.ac.tau.cs.software1.bigram;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.IOException;
 import java.util.Locale;
 
@@ -79,8 +81,48 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        // TODO: implement
-        return null;
+        String[] vocabulary = new String[MAX_VOCABULARY_SIZE];
+        int count = 0;
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
+            String line;
+            while ((line = reader.readLine()) != null && count < MAX_VOCABULARY_SIZE) {
+                String trimmed = line.trim();
+                if (trimmed.isEmpty()) {
+                    continue;
+                }
+                String[] tokens = trimmed.split("\\s+");
+                for (String token : tokens) {
+                    String word = normalizeWord(token);
+                    if (word != null && !containsWord(vocabulary, count, word)) {
+                        vocabulary[count] = word;
+                        count++;
+                        if (count == MAX_VOCABULARY_SIZE) {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        return copyOfPrefix(vocabulary, count);
+    }
+
+    private static boolean containsWord(String[] words, int length, String target) {
+        for (int i = 0; i < length; i++) {
+            if (target.equals(words[i])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String[] copyOfPrefix(String[] words, int length) {
+        String[] result = new String[length];
+        for (int i = 0; i < length; i++) {
+            result[i] = words[i];
+        }
+        return result;
     }
 
     /*
