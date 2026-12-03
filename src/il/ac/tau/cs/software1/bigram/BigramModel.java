@@ -188,7 +188,42 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void loadModel(String fileName) throws IOException { // Question 4
-        // TODO: implement
+        String[] vocabulary;
+        try (BufferedReader reader = new BufferedReader(new FileReader(fileName + VOC_FILE_SUFFIX))) {
+            String header = reader.readLine();
+            int vocabSize = Integer.parseInt(header.trim().split("\\s+")[0]);
+            vocabulary = new String[vocabSize];
+
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.isEmpty()) {
+                    continue;
+                }
+                int commaIndex = line.indexOf(',');
+                int index = Integer.parseInt(line.substring(0, commaIndex));
+                String word = line.substring(commaIndex + 1);
+                vocabulary[index] = word;
+            }
+        }
+
+        int[][] counts = new int[vocabulary.length][vocabulary.length];
+        try (BufferedReader reader = new BufferedReader(new FileReader(fileName + COUNTS_FILE_SUFFIX))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.isEmpty()) {
+                    continue;
+                }
+                int commaIndex = line.indexOf(',');
+                int colonIndex = line.indexOf(':');
+                int i = Integer.parseInt(line.substring(0, commaIndex));
+                int j = Integer.parseInt(line.substring(commaIndex + 1, colonIndex));
+                int count = Integer.parseInt(line.substring(colonIndex + 1));
+                counts[i][j] = count;
+            }
+        }
+
+        mVocabulary = vocabulary;
+        mBigramCounts = counts;
     }
 
     /*
@@ -198,8 +233,19 @@ public class BigramModel {
      * @post: if sentence is probable, according to the model, $ret = true, else, $ret = false
      */
     public boolean isLegalSentence(String sentence) { // Question 5
-        // TODO: implement
-        return false;
+        if (sentence.isEmpty()) {
+            return true;
+        }
+        String[] words = sentence.split(" ");
+        if (words.length == 1) {
+            return getWordIndex(words[0]) != ELEMENT_NOT_FOUND;
+        }
+        for (int i = 0; i < words.length - 1; i++) {
+            if (getBigramCount(words[i], words[i + 1]) == 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     ///////////////////////////////////////////////////////////////////////////
